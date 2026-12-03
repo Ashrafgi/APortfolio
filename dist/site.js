@@ -5,7 +5,7 @@ for (const button of filters) button.onclick = () => {
     card.hidden = button.dataset.filter !== 'All' && card.dataset.category !== button.dataset.filter;
   });
 };
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('dialog.zoom');
 if (dialog) {
   const tiles = [...document.querySelectorAll('[data-zoom]')];
   let position = 0;
