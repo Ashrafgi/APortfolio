@@ -3,6 +3,17 @@ import json,os
 from pathlib import Path
 from html import escape
 D=Path('dist')
+ORIGIN='https://ashrafgi.space'
+sizes=json.loads(Path('image-sizes.json').read_text())
+
+def image_tag(file, alt='', preview=False):
+ width,height=sizes[file]
+ sources=''
+ thumb=str(Path(file).with_name('thumb.webp'))
+ if preview and thumb in sizes and sizes[thumb][0]<width:
+  sources=f' srcset="/{thumb} {sizes[thumb][0]}w, /{file} {width}w" sizes="(max-width: 600px) 90vw, 45vw"'
+ return f'<img loading="lazy" decoding="async" src="/{file}" width="{width}" height="{height}"{sources} alt="{alt}">'
+
 archive=json.loads(Path('archive.json').read_text())
 major=json.loads(Path('major.json').read_text())
 career=json.loads(Path('career.json').read_text())
@@ -43,11 +54,20 @@ def render(ar):
   contact=t('Contact','تواصل معي')
   brand='<span dir="ltr">ashrafgi</span>'
   d=D/link(route).strip('/');d.mkdir(parents=True,exist_ok=True);routes.append(link(route))
-  (d/'index.html').write_text(f'''<!doctype html><html lang="{t("en","ar")}" dir="{t("ltr","rtl")}"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{title} | ashrafgi</title><meta name="description" content="{title} · {t("Mohamed Ashraf, Senior Brand & Editorial Designer","محمد أشرف، مصمم أول للهويات والمطبوعات")}"><meta property="og:title" content="{title} | ashrafgi"><link rel="icon" href="/favicon.ico?v=ashrafgi"><link rel="stylesheet" href="/depth.css"><script defer src="/depth.js"></script><link rel="alternate" hreflang="{t("ar","en")}" href="{switch}"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio.css"><script defer src="/site.js"></script><script defer src="/studio.js"></script></head><body class="{('landing' if not route else '')}"><a class="skip" href="#main">{t("Skip to content","انتقل للمحتوى")}</a><header><a class="word" href="{link("")}">{brand}</a><img class="centerMark mark" src="/mark.png" alt=""><nav>{nav}<a class="switch" href="{switch}" lang="{t("ar","en")}">{t("العربية","English")}</a><span class="contactSlot"><button class="contactBtn">{contact}</button></span></nav></header><main id="main">{body}</main><footer><img class="footmark" src="/mark.png" alt=""><h2>{t("Let’s make something meaningful.","لنصمّم شيئًا له معنى.")}</h2><p>{t("Open to remote part-time and project-based work.","متاح للتعاون عن بُعد بدوام جزئي أو بنظام المشروعات.")}</p><a href="{link("contact")}">{contact}</a><a download href="{cv}">{t("Download CV","تحميل السيرة الذاتية")}</a></footer><dialog class="contactBox"><button data-dismiss>{t("Close","إغلاق")}</button><h2>{contact}</h2><p>{t("Mohamed Ashraf","محمد أشرف")}</p>{contacts()}</dialog></body></html>''')
+  canonical=ORIGIN+link(route)
+  english=ORIGIN+'/'+(route.strip('/')+'/' if route else '')
+  arabic=ORIGIN+'/ar/'+(route.strip('/')+'/' if route else '')
+  description=title+' · '+t("Mohamed Ashraf, Senior Brand & Editorial Designer","محمد أشرف، مصمم أول للهويات والمطبوعات")
+  share=ORIGIN+'/social.jpg'
+  if route.startswith('archive/'):
+   project=next(item for item in archive if route=='archive/'+item['slug'])
+   share=ORIGIN+'/'+project['assets'][0]['file']
+  seo=f'<link rel="canonical" href="{canonical}"><link rel="alternate" hreflang="en" href="{english}"><link rel="alternate" hreflang="ar" href="{arabic}"><link rel="alternate" hreflang="x-default" href="{english}"><meta property="og:type" content="website"><meta property="og:locale" content="{t("en_US","ar_EG")}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{share}"><meta property="og:description" content="{description}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{share}">'
+  (d/'index.html').write_text(f'''<!doctype html><html lang="{t("en","ar")}" dir="{t("ltr","rtl")}"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{title} | ashrafgi</title><meta name="description" content="{title} · {t("Mohamed Ashraf, Senior Brand & Editorial Designer","محمد أشرف، مصمم أول للهويات والمطبوعات")}"><meta property="og:title" content="{title} | ashrafgi"><link rel="icon" href="/favicon.ico?v=ashrafgi"><link rel="stylesheet" href="/depth.css"><script defer src="/depth.js"></script>{seo}<link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio.css"><script defer src="/site.js"></script><script defer src="/studio.js"></script></head><body class="{('landing' if not route else '')}"><a class="skip" href="#main">{t("Skip to content","انتقل للمحتوى")}</a><header><a class="word" href="{link("")}">{brand}</a><img class="centerMark mark" src="/mark.png" alt=""><nav>{nav}<a class="switch" href="{switch}" lang="{t("ar","en")}">{t("العربية","English")}</a><span class="contactSlot"><button class="contactBtn">{contact}</button></span></nav></header><main id="main">{body}</main><footer><img class="footmark" src="/mark.png" alt=""><h2>{t("Let’s make something meaningful.","لنصمّم شيئًا له معنى.")}</h2><p>{t("Open to remote part-time and project-based work.","متاح للتعاون عن بُعد بدوام جزئي أو بنظام المشروعات.")}</p><a href="{link("contact")}">{contact}</a><a download href="{cv}">{t("Download CV","تحميل السيرة الذاتية")}</a></footer><dialog class="contactBox"><button data-dismiss>{t("Close","إغلاق")}</button><h2>{contact}</h2><p>{t("Mohamed Ashraf","محمد أشرف")}</p>{contacts()}</dialog></body></html>''')
  def cat(i):return t(*categories[i])
  def title(i):return t(archive[i]['title'],ar_titles[i])
  def display(route,name,category,image=None,idx=0):
-  vis=f'<img loading="lazy" src="/{image}" alt="">' if image else f'<div class="folioPlate"><img src="/mark.png" alt=""><span>{escape(name)}</span></div>'
+  vis=image_tag(image,preview=True) if image else f'<div class="folioPlate"><img src="/mark.png" alt=""><span>{escape(name)}</span></div>'
   return f'<a class="card" data-kind="{category}" href="{link(route)}">{vis}<h3>{escape(name)}</h3><small>{cat(category)}</small></a>'
  cards=[display('projects/'+m[0],t(m[1],ar_major[i]),major_categories[i]) for i,m in enumerate(major)]+[display('archive/'+p['slug'],title(i),archive_categories[i],p['assets'][0]['file']) for i,p in enumerate(archive)]
  def note():return f'<aside class="notepaper"><small>{t("From my sketchbook","من دفتري")}</small><p>{t("Start with the reader. Then decide what the page needs.","ابدأ بمن سيقرأ، ثم قرّر ما تحتاجه الصفحة.")}</p><b dir="ltr">ashrafgi</b></aside>'
@@ -58,7 +78,7 @@ def render(ar):
  def poster(i,selected=False):
   item=archive[i];year=years.get(item['title'],'')
   caption=cat(archive_categories[i])+' · '+year if selected else year
-  return f'<a href="{link("archive/"+item["slug"])}"><img loading="lazy" src="/{item["assets"][0]["file"]}" alt=""><span>{escape(title(i))}</span><small>{caption}</small></a>'
+  return f'<a href="{link("archive/"+item["slug"])}">{image_tag(item["assets"][0]["file"],preview=True)}<span>{escape(title(i))}</span><small>{caption}</small></a>'
  tiles=''.join(poster(i) for i in [16,0,8,17,2,13,12,5,6,1,24,18])
  strip=f'<section class="archiveShow"><h2>{t("From the archive","من أرشيف أعمالي")}</h2><div class="archiveTrack" tabindex="0" aria-label="{t("Project carousel","سلايدر الأعمال")}">{tiles}</div><div class="archiveControls"><button data-earlier>{t("Previous","السابق")}</button><output aria-live="polite"></output><button data-later>{t("Next","التالي")}</button></div></section>'
  picks=''.join(poster(i,True) for i in [0,2,6,12])
@@ -70,8 +90,12 @@ def render(ar):
   social=f'<p class="copy"><a class="link" href="https://www.instagram.com/baytmarsoum/">{t("Bayt Marsoum on Instagram","بيت مرسوم على إنستجرام")}</a></p>' if m[0]=="marsoum" else ''
   page('projects/'+m[0],name,f'<section class="section case"><a class="link" href="{link("work")}">{t("Work index","معرض الأعمال")}</a><h1>{name}</h1><b>{cat(major_categories[i])}</b><p class="copy">{t(m[6],ar_scope[i])}</p>{social}<a class="link" href="{link("projects/"+n[0])}">{t("Next project","المشروع التالي")}</a></section>')
  for i,p in enumerate(archive):
-  name=title(i);gallery=''.join(f'<button data-zoom aria-label="{escape(name)} · {j+1}"><img loading="lazy" src="/{a["file"]}" alt="{escape(name)} · {j+1}"></button>' for j,a in enumerate(p['assets']))
-  page('archive/'+p['slug'],escape(name),f'<section class="section"><a class="link" href="{link("work")}">{t("Work index","معرض الأعمال")}</a><h1>{escape(name)}</h1><p>{cat(archive_categories[i])}</p><div class="gallery">{gallery}</div><a class="link" href="{p["url"]}">{t("Original gallery","المعرض الأصلي")}</a></section><dialog class="zoom"><img alt=""><div><button data-prev>{t("Previous","السابق")}</button><button data-next>{t("Next","التالي")}</button><button data-close>{t("Close","إغلاق")}</button></div></dialog>')
+  name=title(i);gallery=''.join(f'<button data-zoom aria-label="{escape(name)} · {j+1}">{image_tag(a["file"],escape(name)+" · "+str(j+1))}</button>' for j,a in enumerate(p['assets']))
+  source=f'<a class="link" href="{p["url"]}">{t("Original gallery","المعرض الأصلي")}</a>' if p.get('original_gallery_available',True) else ''
+  page('archive/'+p['slug'],escape(name),f'<section class="section"><a class="link" href="{link("work")}">{t("Work index","معرض الأعمال")}</a><h1>{escape(name)}</h1><p>{cat(archive_categories[i])}</p><div class="gallery">{gallery}</div>{source}</section><dialog class="zoom"><img alt=""><div><button data-prev>{t("Previous","السابق")}</button><button data-next>{t("Next","التالي")}</button><button data-close>{t("Close","إغلاق")}</button></div></dialog>')
  page('about',t('About Mohamed','عن محمد'),f'<section class="hero graph"><div><h1>{t("Mohamed Ashraf","محمد أشرف")}</h1><p>{t("I bring more than ten years of design experience to educational publishing, identity and Arabic visual communication. My engineering background informs how I organise a page and build a visual system.","أعمل في التصميم منذ أكثر من عشر سنوات، بين النشر التعليمي والهويات البصرية والتواصل البصري بالعربية. تساعدني خلفيتي الهندسية في تنظيم الصفحة وبناء نظام بصري متماسك.")}</p><a class="link" download href="{cv}">{t("Download CV","تحميل السيرة الذاتية")}</a></div>{note()}</section>'+timeline)
  page('contact',t('Contact','التواصل'),f'<section class="section contacts"><h1>{t("Get in touch.","تواصل معي.")}</h1>{contacts()}</section>')
 for ar in [False,True]:render(ar)
+
+(D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{ORIGIN}{route}</loc></url>\n' for route in routes)+'</urlset>\n')
+(D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')

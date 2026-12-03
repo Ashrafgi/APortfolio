@@ -1,15 +1,27 @@
-# Mohamed Ashraf’s portfolio
+# ashrafgi.space
 
-Serve dist/ from the root of any static HTTP host. The generated site is included. No framework runtime, install step, API key or paid service is required. The build uses Python’s standard library.
+Mohamed Ashraf’s bilingual static portfolio. The Python generator uses only the standard library. The HTML, authored CSS and JavaScript, self-hosted fonts, image derivatives and CV live in dist/. Keep the tracked assets in that directory when building a fresh checkout.
 
-## Run locally
+## Cloudflare Pages
 
-From this folder run `python3 -m http.server 3000 --directory dist` and open http://localhost:3000. File URLs do not resolve root-relative routes.
+Connect the portfolio GitHub repository in Workers & Pages → Create → Pages → Connect to Git. Select its production branch and use the following settings.
 
-## Content and deployment
+| Setting | Value |
+| --- | --- |
+| Framework preset | None |
+| Root directory | Repository root |
+| Build command | `python3 build.py` |
+| Build output directory | `dist` |
+| Environment variables | None |
 
-Edit major.json for the six priority projects. Each record contains the route slug, title, discipline, client, role, headline, scope and design consideration. archive.json holds the 32 original galleries, image sources, local originals and WebP paths. build.py contains templates, text and navigation. CSS tokens and interaction code live in dist/style.css and dist/site.js. Original image files live under originals/. Website visitors receive derivatives only.
+The canonical production origin is https://ashrafgi.space. English uses / and Arabic uses /ar/. The build generates canonical URLs, language alternates, social previews metadata, robots.txt and sitemap.xml. The top-level 404.html enables proper missing-page responses on Pages. _headers configures browser caching for static assets.
 
-Run `SITE_URL=https://your-production-domain.example python3 build.py` with the actual deployment origin. This generates sitemap.xml and production robots.txt. With no origin the review build requests that crawlers stay out. Upload the contents of dist/ to the hosting root with directory index support. For social previews verify that the social.png URL resolves publicly. Serve HTTPS and apply long cache lifetimes only to versioned assets. Test the work index, several nested project routes, contact links and keyboard gallery interaction on the final domain.
+After the first Pages deployment, add **ashrafgi.space** in the Pages project's **Custom domains**. For this apex domain the DNS zone must be active in the same Cloudflare account as the Pages project. If moving DNS from another provider, copy and verify existing DNS records, including email records, before updating the nameservers at the registrar. Confirm the domain and certificate show Active, then verify HTTPS, /ar/, /sitemap.xml, /robots.txt and an unknown route on the live domain.
 
-AUDIT.md records the original-site findings. DESIGN_SYSTEM.md describes the identity. CONTENT_GAPS.md lists outstanding approvals. TESTING.md reports measured browser checks. The evidence folder contains original-site captures, redesign screenshots and the visual direction board.
+## Local preview
+
+Run `python3 build.py` from the repository root, then `python3 -m http.server 3000 --directory dist`. Open http://localhost:3000.
+
+## Content
+
+Edit major.json, career.json, archive.json and archive-years.json for project and career information. build.py contains the bilingual templates. image-sizes.json records actual pixel dimensions of the WebP files used for responsive delivery. The original source URLs remain in the inventory. A gallery's original_gallery_available flag controls whether the site displays the corresponding external link.
