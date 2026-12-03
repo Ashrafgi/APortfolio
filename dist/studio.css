@@ -4,3 +4,12 @@ html[lang=ar] body,html[lang=ar] :is(button,input,select,h1 em,h2,h3,.meta),[lan
 @media(max-width:640px){header{gap:6px;justify-content:center}.word{font-size:27px}.mark{height:24px;width:20px}nav{justify-content:center;flex-wrap:wrap;gap:12px}.contactSlot{min-width:0}.notepaper{width:80%;padding:28px 12%}.hero{padding-block:32px}.rail{--w:74vw}.contactBtn.docked{bottom:12px}.milestone p{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.film{animation:none}.window{overflow-x:auto}.contactBtn.docked,.sparks i{animation:none}}
 @keyframes bob{0%,35%,100%{transform:translateY(0)}65%,80%{transform:translateY(-4px)}}.contactBtn:hover,.contactBtn:focus-visible{animation-play-state:paused}
+@font-face{font-family:Alexandria;src:url(/fonts/alexandria.woff) format("woff");font-weight:100 900;font-display:swap}@font-face{font-family:Amiri;src:url(/fonts/amiri.woff) format("woff");font-display:swap}@font-face{font-family:"Reem Kufi";src:url(/fonts/reemkufi.woff) format("woff");font-display:swap}@font-face{font-family:"Plex Arabic";src:url(/fonts/font-0.ttf);font-display:swap}
+html[lang=ar] :is(h1,h2,h3,h1 em){font-family:Alexandria,Camel,sans-serif;font-weight:750;line-height:1.35;letter-spacing:0}
+html .hero.fontCycle :is(h1,h1 em,.kicker,p,p strong,.notepaper small){font-family:var(--opening-font),sans-serif!important}
+header .centerMark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;transition:transform .6s cubic-bezier(.22,.72,.22,1)}
+.landing:not(.logoDocked) header .centerMark{transform:translate(-50%,calc(-50% + 100px)) scale(2.8)}
+.products>div{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,70px);margin-top:32px}.products article{padding-block:22px;border-block-start:1px solid var(--rule)}.products h3{font-size:clamp(28px,3.8vw,56px)}.products p{margin:14px 0;max-width:40ch}
+@media(max-width:960px){header{display:grid;grid-template-columns:1fr;padding-block:8px;gap:4px}.word{justify-self:start}header .centerMark{top:24px}header nav{justify-content:center;gap:clamp(8px,3vw,22px);flex-wrap:wrap}.landing:not(.logoDocked) header .centerMark{transform:translate(-50%,100px) scale(2)}.landing .hero{padding-top:88px}}
+@media(max-width:540px){.products>div{grid-template-columns:1fr}.hero h1{font-size:clamp(38px,10vw,54px)}}
+@media(prefers-reduced-motion:reduce){header .centerMark{transition:none}}

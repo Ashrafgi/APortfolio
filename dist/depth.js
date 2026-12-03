@@ -23,32 +23,23 @@
  }
  const home=document.querySelector('.landing');
  if(home){
-  const mark=home.querySelector('.mark');
-  function locate(){const parent=mark.parentElement.getBoundingClientRect(),style=getComputedStyle(mark),width=mark.offsetWidth;
-   const x=mark.offsetLeft+width/2,y=mark.offsetTop+mark.offsetHeight/2;
-   mark.style.transform=scrollY>16?'none':'translate('+(innerWidth/2-x)+'px,'+(parent.bottom+(innerWidth<650?45:72)-y)+'px) scale('+(innerWidth<650?1.9:2.9)+')';
-  }locate();requestAnimationFrame(()=>home.classList.add('motionReady'));addEventListener('scroll',locate,{passive:true});addEventListener('resize',locate);document.fonts.ready.then(locate)
+  const dock=()=>home.classList.toggle('logoDocked',scrollY>16);
+  dock();addEventListener('scroll',dock,{passive:true});
  }
- if(reduce)return;
- const arabic=document.documentElement.lang==='ar';
- const nodes=document.querySelectorAll('.hero h1,.hero .kicker,.hero>div>p,.notepaper p,.notepaper small');
- 
- for(const el of nodes){
-  let n=0, stretched=false;
-  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),texts=[];while(walker.nextNode())texts.push(walker.currentNode);
-  for(const node of texts){
-   const frag=document.createDocumentFragment();
-   for(const word of node.textContent.split(/(\s+)/)){
-    if(!word.trim()){frag.append(word);continue}
-    const span=document.createElement('span');span.className='chunk';
-    if(arabic){
-     const m=word.match(/([بتثجحخسشصضطظعغفقكلمنهيئ])([\u064b-\u0652]*)(?=[ء-ي])/);
-     if(m&&(!stretched||word.includes('لهدف')||word.includes('لمعنى'))){stretched=true;const at=word.includes('لهدف')?word.indexOf('ه')+1:word.includes('لمعنى')?word.indexOf('ع')+1:m.index+m[0].length;span.className='kword';span.setAttribute('aria-label',word);
-      const delay=45*(n++%5);for(let k=0;k<=4;k++){const set=()=>{span.textContent=word.slice(0,at)+'ـ'.repeat(4-k)+word.slice(at);if(k)span.animate([{transform:'scaleX(1.035)'},{transform:'scaleX(1)'}],{duration:100})};if(!k)set();else setTimeout(set,delay+k*115)}
-     }else span.textContent=word;
-    }else{for(const char of word){const l=document.createElement('span');l.className='letter';l.style.setProperty('--wait',Math.min(n++*9,900)+'ms');l.textContent=char;span.append(l)}}
-    frag.append(span)
-   }node.replaceWith(frag)
+ const hero=document.querySelector('.hero');
+ if(!hero||reduce)return;
+ const faces=document.documentElement.lang==='ar'
+  ? ['Camel','Amiri','Plex Arabic','Reem Kufi','Alexandria']
+  : ['Manrope','Georgia','Reem Kufi','Courier New','Alexandria'];
+ async function cycle(){
+  await Promise.all(faces.map(face=>document.fonts.load('1em "'+face+'"')));
+  for(const face of faces){
+   hero.style.setProperty('--opening-font','"'+face+'"');
+   hero.classList.add('fontCycle');
+   await new Promise(done=>setTimeout(done,160));
   }
+  hero.classList.remove('fontCycle');
+  hero.style.removeProperty('--opening-font');
  }
+ cycle().catch(()=>hero.classList.remove('fontCycle'));
 })();
