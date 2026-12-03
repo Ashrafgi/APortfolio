@@ -33,7 +33,9 @@ def render(ar):
    entries=''
    for name,description,url,label in products:
     action=f'<a class="link" href="{url}">{label}</a>' if url else ''
-    entries+=f'<article><h3>{name}</h3><p>{description}</p>{action}</article>'
+    store=f'<a class="cta" href="https://www.marsoumgallery.com/">{t("Visit store","زر المتجر")}</a>' if url else ''
+    period=f'<small>{t("2025 – present","٢٠٢٥ – الآن")}</small>' if url else ''
+    entries+=f'<article><div class="productTitle"><h3>{name}</h3>{store}</div>{period}<p>{description}</p>{action}</article>'
    body+=f'<section id="products" class="section products"><h2>{t("My products","منتجاتي")}</h2><div>{entries}</div></section>'
   switch=('/' if ar else '/ar/')+route.strip('/')+('/' if route else '')
   nav=''.join(f'<a href="{link(p)}">{t(en,a)}</a>' for p,en,a in [('work','Work','الأعمال'),('about','About','نبذة عنّي')])
@@ -58,14 +60,15 @@ def render(ar):
   caption=cat(archive_categories[i])+' · '+year if selected else year
   return f'<a href="{link("archive/"+item["slug"])}"><img loading="lazy" src="/{item["assets"][0]["file"]}" alt=""><span>{escape(title(i))}</span><small>{caption}</small></a>'
  tiles=''.join(poster(i) for i in [16,0,8,17,2,13,12,5,6,1,24,18])
- strip=f'<section class="depth"><div class="depthStage"><h2>{t("From the archive","من أرشيف أعمالي")}</h2><div class="planes" aria-hidden="true"><i></i><i></i><i></i></div><div class="posters">{tiles}</div></div></section>'
+ strip=f'<section class="archiveShow"><h2>{t("From the archive","من أرشيف أعمالي")}</h2><div class="archiveTrack" tabindex="0" aria-label="{t("Project carousel","سلايدر الأعمال")}">{tiles}</div><div class="archiveControls"><button data-earlier>{t("Previous","السابق")}</button><output aria-live="polite"></output><button data-later>{t("Next","التالي")}</button></div></section>'
  picks=''.join(poster(i,True) for i in [0,2,6,12])
  page('',t('Mohamed Ashraf','محمد أشرف'),hero+timeline+strip+f'<section id="selected" class="section"><div class="row"><h2>{t("Selected projects","مشروعات مختارة")}</h2><a class="link" href="{link("work")}">{t("All projects","كل الأعمال")}</a></div><div class="picks">{picks}</div></section>')
  opts=''.join(f'<option value="{i}">{cat(i)}</option>' for i in range(len(categories)))
  page('work',t('Project gallery','معرض الأعمال'),f'<section class="section"><h1>{t("Project gallery.","معرض الأعمال.")}</h1><div class="controls"><label>{t("Discipline","نوع المشروع")} <select id="kind"><option value="">{t("All disciplines","كل التخصصات")}</option>{opts}</select></label><label>{t("Find a project","ابحث عن مشروع")} <input type="search" id="find"></label></div><p class="result" aria-live="polite"></p><div class="grid">{"".join(cards)}</div></section>')
  for i,m in enumerate(major):
   name=t(m[1],ar_major[i]);n=major[(i+1)%len(major)]
-  page('projects/'+m[0],name,f'<section class="section case"><a class="link" href="{link("work")}">{t("Work index","معرض الأعمال")}</a><h1>{name}</h1><b>{cat(major_categories[i])}</b><p class="copy">{t(m[6],ar_scope[i])}</p><a class="link" href="{link("projects/"+n[0])}">{t("Next project","المشروع التالي")}</a></section>')
+  social=f'<p class="copy"><a class="link" href="https://www.instagram.com/baytmarsoum/">{t("Bayt Marsoum on Instagram","بيت مرسوم على إنستجرام")}</a></p>' if m[0]=="marsoum" else ''
+  page('projects/'+m[0],name,f'<section class="section case"><a class="link" href="{link("work")}">{t("Work index","معرض الأعمال")}</a><h1>{name}</h1><b>{cat(major_categories[i])}</b><p class="copy">{t(m[6],ar_scope[i])}</p>{social}<a class="link" href="{link("projects/"+n[0])}">{t("Next project","المشروع التالي")}</a></section>')
  for i,p in enumerate(archive):
   name=title(i);gallery=''.join(f'<button data-zoom aria-label="{escape(name)} · {j+1}"><img loading="lazy" src="/{a["file"]}" alt="{escape(name)} · {j+1}"></button>' for j,a in enumerate(p['assets']))
   page('archive/'+p['slug'],escape(name),f'<section class="section"><a class="link" href="{link("work")}">{t("Work index","معرض الأعمال")}</a><h1>{escape(name)}</h1><p>{cat(archive_categories[i])}</p><div class="gallery">{gallery}</div><a class="link" href="{p["url"]}">{t("Original gallery","المعرض الأصلي")}</a></section><dialog class="zoom"><img alt=""><div><button data-prev>{t("Previous","السابق")}</button><button data-next>{t("Next","التالي")}</button><button data-close>{t("Close","إغلاق")}</button></div></dialog>')

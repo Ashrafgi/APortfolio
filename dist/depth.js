@@ -1,25 +1,31 @@
 (()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const depth=document.querySelector('.depth');
- if(depth&&!reduce){
-  depth.classList.add('fly');
-  const stage=depth.firstElementChild, posters=[...stage.querySelectorAll('.posters a')],planes=[...stage.querySelectorAll('.planes i')];
-  const lanes=[[-.49,-.18],[.46,.20],[.04,-.29],[-.42,.24],[.48,-.20],[-.06,.31]];
-  function draw(){
-   const rect=depth.getBoundingClientRect(),w=stage.clientWidth,h=stage.clientHeight;
-   const progress=Math.min(1,Math.max(0,(parseFloat(getComputedStyle(stage).top)-rect.top)/(rect.height-h)));
-   posters.forEach((a,i)=>{
-    const phase=1.02-i*.23+progress*(posters.length-1)*.23;
-    const visible=phase>0&&phase<1.28;
-    a.style.visibility=visible?'visible':'hidden';a.tabIndex=visible?0:-1;if(!visible)return;
-    const z=.24+Math.pow(phase,1.9)*1.44,[x,y]=lanes[i%lanes.length];
-    a.style.transform='translate(-50%,-50%) translate('+x*w*z+'px,'+y*h*z+'px) scale('+z+')';
-    a.style.zIndex=Math.round(phase*100);a.style.opacity=Math.min(1,phase*6,(1.28-phase)*6);
-    a.style.filter='blur('+Math.max(0,phase-.96)*18+'px)';
+ const track=document.querySelector('.archiveTrack');
+ if(track){
+  const slides=[...track.children],prev=document.querySelector('[data-earlier]'),next=document.querySelector('[data-later]'),status=document.querySelector('.archiveControls output');
+  let index=0;
+  function distance(slide){const box=slide.getBoundingClientRect(),frame=track.getBoundingClientRect();return box.left+box.width/2-frame.left-frame.width/2}
+  function paint(){
+   let nearest=Infinity;
+   slides.forEach((slide,i)=>{const d=Math.abs(distance(slide))/slide.offsetWidth;
+    slide.style.transform='scale('+Math.max(.52,1-d*.20)+')';slide.style.filter='blur('+Math.min(6,d*1.8)+'px)';
+    if(d<nearest){nearest=d;index=i}
    });
-   planes.forEach((p,i)=>{const cycle=(progress*3+i/3)%1;p.style.transform='scale('+(.18+cycle*2.7)+')';p.style.opacity=Math.sin(Math.PI*cycle)*.75});
+   prev.disabled=index===0;next.disabled=index===slides.length-1;
+   const counter=(index+1)+' / '+slides.length;if(status.value!==counter)status.value=counter;
   }
-  addEventListener('scroll',draw,{passive:true});addEventListener('resize',draw);draw();
+  function move(i,instant=false){if(slides[i])track.scrollBy({left:distance(slides[i]),behavior:instant||reduce?'instant':'smooth'})}
+  prev.onclick=()=>move(index-1);next.onclick=()=>move(index+1);
+  track.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();move(index+(e.key==='ArrowRight'?1:-1)*(document.dir==='rtl'?-1:1))};
+  let wheelAt=0;
+  track.addEventListener('wheel',event=>{
+   if(event.ctrlKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY))return;
+   const target=index+Math.sign(event.deltaY);if(!slides[target])return;
+   event.preventDefault();
+   if(Date.now()-wheelAt>430){move(target);wheelAt=Date.now()}
+  },{passive:false});
+  track.onfocusin=e=>{if(slides.includes(e.target))move(slides.indexOf(e.target))};
+  track.onscroll=paint;addEventListener('resize',paint);move(Math.floor(slides.length/2),true);paint();
  }
  const home=document.querySelector('.landing');
  if(home){
@@ -33,13 +39,21 @@
   : ['Manrope','Georgia','Reem Kufi','Courier New','Alexandria'];
  async function cycle(){
   await Promise.all(faces.map(face=>document.fonts.load('1em "'+face+'"')));
-  for(const face of faces){
-   hero.style.setProperty('--opening-font','"'+face+'"');
-   hero.classList.add('fontCycle');
-   await new Promise(done=>setTimeout(done,160));
-  }
-  hero.classList.remove('fontCycle');
-  hero.style.removeProperty('--opening-font');
+  await document.fonts.ready;
+  const heading=hero.querySelector('h1');
+  const original=document.createElement('span');original.className='headlineBase';
+  original.append(...heading.childNodes);heading.append(original);
+  const overlay=original.cloneNode(true);overlay.className='headlineInk';overlay.setAttribute('aria-hidden','true');heading.append(overlay);
+  original.style.opacity='0';
+  try{
+   for(const face of faces){
+    overlay.style.setProperty('--opening-font','"'+face+'"');
+    overlay.style.transform='none';
+    const ratio=Math.min(1,original.offsetHeight/overlay.offsetHeight,original.offsetWidth/overlay.scrollWidth);
+    overlay.style.transform='scale('+ratio+')';
+    await new Promise(done=>setTimeout(done,160));
+   }
+  }finally{overlay.remove();original.style.opacity=''}
  }
- cycle().catch(()=>hero.classList.remove('fontCycle'));
+ cycle().catch(()=>{});
 })();
