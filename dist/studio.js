@@ -1,6 +1,6 @@
 const ar=document.documentElement.lang==='ar';
 const contact=document.querySelector('.contactBtn'),box=document.querySelector('.contactBox');
-function dock(){contact.classList.toggle('docked',scrollY>85)}
+function dock(){contact.parentElement.classList.toggle('dockedPair',scrollY>85)}
 dock();addEventListener('scroll',dock,{passive:true});
 contact.onclick=()=>box.showModal();box.querySelector('[data-dismiss]').onclick=()=>box.close();
 const rail=document.querySelector('.rail');
@@ -16,4 +16,15 @@ if(rail){
  select(0)
 }
 const pause=document.querySelector('#pause');if(pause)pause.onclick=()=>{const stopped=document.querySelector('.film').classList.toggle('paused');pause.textContent=stopped?pause.dataset.play:pause.dataset.pause;pause.setAttribute('aria-pressed',stopped)};
-const kind=document.querySelector('#kind'),find=document.querySelector('#find');if(kind){function filter(){let n=0;for(const c of document.querySelectorAll('[data-kind]')){c.hidden=!!((kind.value&&c.dataset.kind!==kind.value)||!c.textContent.toLowerCase().includes(find.value.trim().toLowerCase()));if(!c.hidden)n++}document.querySelector('.result').textContent=ar?'عدد المشروعات المعروضة: '+n:n+' projects shown'}kind.onchange=find.oninput=filter;filter()}
+const kind=document.querySelector('#kind');
+if(kind){
+ function filter(){
+  let count=0;
+  for(const card of document.querySelectorAll('[data-kind]')){
+   card.hidden=Boolean(kind.value && card.dataset.kind!==kind.value);
+   if(!card.hidden)count++;
+  }
+  document.querySelector('.result').textContent=ar?'عدد المشروعات المعروضة: '+count:count+' projects shown';
+ }
+ kind.onchange=filter;filter();
+}
